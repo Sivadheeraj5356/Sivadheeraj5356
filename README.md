@@ -11,7 +11,7 @@
 <br/>
 
 
-I build agent evaluation platforms, RL environments and full-stack products. Currently going deep on post-training and physical AI.
+I build agent evaluation platforms, RL environments and full-stack products. Most of my work is about making an AI system check its own output before a person has to.
 
 
 ### Selected work
@@ -19,16 +19,22 @@ I build agent evaluation platforms, RL environments and full-stack products. Cur
 
 | Project | What it is |
 | --- | --- |
-| [agentforge](https://github.com/Sivadheeraj5356/agentforge) | Agent bench and grader: Horizon v1 catalog, hidden verifiers, Next.js control plane, isolated evaluator |
-| [SignalDesk](https://github.com/Sivadheeraj5356/signaldesk-gtm) | Local-first GTM workspace: evidence-backed account scoring, traceable workflows, reviewable distribution drafts |
-| [Primer](https://github.com/Sivadheeraj5356/primer) | Learning app for young children + AI teacher toolkit: 19 live AI tools for worksheets, quizzes and grading, local drills, print/PDF |
-| [CodeDevAI](https://github.com/Sivadheeraj5356/CodeDevIDE) | Browser IDE that turns a prompt into a running React project: Gemini codegen, saved Convex workspaces, live preview |
-| [Mock AI](https://github.com/Sivadheeraj5356/mock-ai) | AI mock-interview platform: generated questions, audio or typed answers, speech-to-text, AI feedback and progress tracking |
-| [PlayGarden](https://github.com/Sivadheeraj5356/playgarden) | 141 free browser games, no sign-up: custom sizes, speeds and bot strengths |
-| [QuizSift](https://github.com/Sivadheeraj5356/quizsift) | Quiz builder: templates, shareable play links, scored results |
-| [phone-use](https://github.com/Sivadheeraj5356/phone-use) | Android automation using LLM agents to read screens, tap, swipe and type over ADB; CAPTCHA handoff to humans |
-| [Patchline](https://github.com/Sivadheeraj5356/patchline) | Self-maintaining API clients: compares OpenAPI specs, finds affected code and drafts migration patches |
-| [Shellcode](https://github.com/Sivadheeraj5356/shellcode) | Coding-agent shell that routes tasks across models and agent harnesses; tested with a local model and OpenCode runs |
+| [agentforge](https://github.com/Sivadheeraj5356/agentforge) | Agent evaluation bench: task catalog, hidden verifiers, isolated evaluator, Next.js control plane |
+| [signaldesk-gtm](https://github.com/Sivadheeraj5356/signaldesk-gtm) | GTM workspace: find and score accounts, prepare outreach, nothing sends without approval |
+| [patchline](https://github.com/Sivadheeraj5356/patchline) | Self-maintaining API clients: diff OpenAPI specs, find affected call sites, draft migrations |
+| [shellcode](https://github.com/Sivadheeraj5356/shellcode) | One terminal for every coding agent: swappable harnesses, free and local providers, per-task model routing |
+| [primer](https://github.com/Sivadheeraj5356/primer) | Adaptive learning app for young children plus an AI teacher toolkit for worksheets, quizzes and grading |
+| [phone-use](https://github.com/Sivadheeraj5356/phone-use) | Android automation for LLM agents over ADB, with CAPTCHA handoff to a human |
+| [tuneforge](https://github.com/Sivadheeraj5356/tuneforge) | Memory-efficient fine-tuning toolkit for open-weight LLMs |
+| [nitya](https://github.com/Sivadheeraj5356/nitya) | Devotional app: 700 Gita verses in 10 Indian languages, japa, mantras and deity chat |
+
+
+### What I work on
+
+
+- Agent and RL evaluation: benches, hidden verifiers and graders that hold up when someone else runs them.
+- Post-training and physical AI.
+- Small deterministic tools that fail closed: a systemd unit linter, evidence gates, citation checks.
 
 
 ### Stack
@@ -45,13 +51,13 @@ I build agent evaluation platforms, RL environments and full-stack products. Cur
 
 <div align="center">
   <img height="165" src="https://github-readme-stats.vercel.app/api?username=sivadheeraj5356&show_icons=true&theme=github_dark&hide_border=true&title_color=7fb69a&icon_color=7fb69a" alt="GitHub stats" />
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=sivadheeraj5356&layout=compact&theme=github_dark&hide_border=true&title_color=7fb69a&icon_color=7fb69a" alt="Top languages" />
+  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=sivadheeraj5356&layout=compact&theme=github_dark&hide_border=true&title_color=7fb69a" alt="Top languages" />
 </div>
 
 
-<div align="center">
-  <img height="165" src="https://streak-stats.demolab.com?user=sivadheeraj5356&theme=github-dark&hide_border=true&ring=7fb69a&fire=7fb69a&currStreakLabel=7fb69a" alt="Contribution streak" />
-</div>
+### Reach me
 
 
-<div align="center">
+- Email: [sivadheeraj5356@gmail.com](mailto:sivadheeraj5356@gmail.com)
+- Portfolio: [sivadheeraj5356.github.io/portfolio](https://sivadheeraj5356.github.io/portfolio/)
+- LinkedIn: [in/sivadheeraj](https://www.linkedin.com/in/sivadheeraj)
