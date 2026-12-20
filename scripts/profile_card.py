@@ -81,15 +81,17 @@ PROFILE = [
     "{stats_commits}",
 ]
 
+# Monochrome only: no accent colour anywhere. The strip under the text block is
+# a grey ramp instead of a palette; its two end cells stop short of pure black
+# and pure white so that both stay visible on the black and on the white card.
+GREY_RAMP = ["#1a1a1a", "#373737", "#545454", "#717171",
+             "#8f8f8f", "#acacac", "#c9c9c9", "#e6e6e6"]
+
 THEMES = {
-    "dark": dict(bg="#1e1e2e", text="#cdd6f4", value="#89b4fa", dim="#6c7086",
-                 key="#cba6f7", art="#cdd6f4",
-                 palette=["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af",
-                          "#89b4fa", "#cba6f7", "#94e2d5", "#bac2de"]),
-    "light": dict(bg="#eff1f5", text="#4c4f69", value="#1e66f5", dim="#9ca0b0",
-                  key="#8839ef", art="#4c4f69",
-                  palette=["#9ca0b0", "#d20f39", "#40a02b", "#df8e1d",
-                           "#1e66f5", "#8839ef", "#179299", "#acb0be"]),
+    "dark": dict(bg="#000000", text="#ffffff", value="#ffffff", dim="#7a7a7a",
+                 key="#ffffff", art="#ffffff", palette=GREY_RAMP),
+    "light": dict(bg="#ffffff", text="#000000", value="#000000", dim="#808080",
+                  key="#000000", art="#000000", palette=GREY_RAMP),
 }
 
 
