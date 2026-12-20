@@ -1,21 +1,62 @@
+"""Profile card: tilted ASCII portrait on the left, terminal block on the right.
 
+Rebuilt to the reference card: 972x378, near-black rounded card, the portrait
+drawn as a dense character ramp and rotated, a terminal-style text block with
+dot leaders, and the eight-colour palette strip under it.
+
+The portrait is the owner's own photo. It is rotated clockwise, which is the
+reference's tilt: the crown leans right, the chin sits low and left, and the
+shoulders run off the bottom right. The glyphs are vector paths baked from the
+real font at the real cell size (scripts/build_ascii_glyphs.py), so the card
+draws the same shapes on every viewer's machine.
+"""
 import argparse
 import json
 import re
-import os
 import urllib.request
-from datetime import date, datetime, timezone
+from collections import deque
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from make_portrait import RAMP
+import numpy as np
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "assets" / "me.jpg"
+GLYPHS = ROOT / "assets" / "ascii_glyphs.json"
 USER = "Sivadheeraj5356"
-JOINED = date(2023, 8, 4)
 
-WIDTH = 62
-PANEL_W = 432      # portrait panel width; 57 character cells at 7.55 plus air
+W, H, RADIUS = 972, 378, 12
+
+# Terminal block, measured off the reference: 60 columns of 8.4px starting at
+# x=440, 15 rows on an 18.6px pitch, first baseline at 52.
+TX, CHAR_W, COLS = 440.0, 8.4, 60
+TFONT, ROW = 14.0, 18.6
+TY0 = 52.0
+STAT_SPLIT = 34          # the left key/value block on the stats rows
+
+# Palette strip: eight 24x14 blocks under the text block.
+PAL_X, PAL_Y, PAL_W, PAL_H = 440, 328, 24, 14
+
+# Portrait grid: 72 columns of 5.3px by 29 rows of 10.5px. The grid is placed
+# so its first inked cell lands on the reference's (61, 29).
+AX, AY = 60.0, 27.0
+
+DATA = json.loads(GLYPHS.read_text())
+ADVANCE = DATA["advance"]
+LINE = DATA["line"]
+CAP = DATA["cap"]
+RAMP = [g["ch"] for g in DATA["ramp"]]
+COV = {g["ch"]: g["cov"] for g in DATA["ramp"]}
+ACOLS = 72
+AROWS = 29
+
+ANGLE = 20.0             # degrees clockwise
+BOX = (0.04, 0.01, 0.96, 1.0)
+TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.12, gain=0.95,
+            texture=0.60, margin=0.02, feat=0.55, dither=0.16, xshift=0.0,
+            pivot=(0.5, 0.95))
 
 
 PROFILE = [
@@ -35,30 +76,19 @@ PROFILE = [
     "{stats_commits}",
 ]
 
-
 THEMES = {
-    # Catppuccin Mocha / Latte. key=mauve, value=blue, dim=overlay.
-    "dark": dict(bg="#1e1e2e", text="#cdd6f4", key="#cba6f7", value="#89b4fa",
-                 dim="#6c7086", ascii="#cdd6f4", invert=False,
+    "dark": dict(bg="#1e1e2e", text="#cdd6f4", value="#89b4fa", dim="#6c7086",
+                 art="#cdd6f4",
                  palette=["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af",
-                          "#89b4fa", "#cba6f7", "#94e2d5", "#bac2de",
-                          "#585b70", "#f5c2e7", "#94e2d5", "#fab387",
-                          "#89dceb", "#f5e0dc", "#b4befe", "#cdd6f4"]),
-    "light": dict(bg="#eff1f5", text="#4c4f69", key="#8839ef", value="#1e66f5",
-                  dim="#9ca0b0", ascii="#11111b", invert=False, density=3,
-                  palette=["#4c4f69", "#d20f39", "#40a02b", "#df8e1d",
-                           "#1e66f5", "#8839ef", "#179299", "#dce0e8",
-                           "#6c6f85", "#ea76cb", "#179299", "#fe640b",
-                           "#04a5e5", "#dc8a78", "#7287fd", "#ffffff"]),
+                          "#89b4fa", "#cba6f7", "#94e2d5", "#bac2de"]),
+    "light": dict(bg="#eff1f5", text="#4c4f69", value="#1e66f5", dim="#9ca0b0",
+                  art="#4c4f69",
+                  palette=["#9ca0b0", "#d20f39", "#40a02b", "#df8e1d",
+                           "#1e66f5", "#8839ef", "#179299", "#acb0be"]),
 }
 
-PAD = 24
-HALFTONE_BLEED = 38   # extra portrait height that hangs past the card bottom
-ASCII_FONT, ASCII_CHAR_W, ASCII_LINE = 6.8, 4.15, 8.15
-INFO_FONT, INFO_CHAR_W, INFO_LINE = 12.0, 6.95, 19.5
-GAP = 24
-PAL_W, PAL_H, PAL_GAP, PAL_TOP = 24, 14, 0, 12  # neofetch colour blocks
 
+# --------------------------------------------------------------------- stats
 
 def _get(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "profile-readme",
@@ -86,159 +116,234 @@ def fetch_stats_public() -> dict:
     html = _get(f"https://github.com/users/{USER}/contributions")
     m = re.search(r"([\d,]+)\s+contributions?\s+in the last year", html)
     contribs = int(m.group(1).replace(",", "")) if m else 0
-    return {
-        "repos": user["public_repos"],
-        "contributed": own,
-        "stars": stars,
-        "commits": contribs,
-        "followers": user["followers"],
-    }
+    return {"repos": user["public_repos"], "contributed": own, "stars": stars,
+            "commits": contribs, "followers": user["followers"]}
 
 
-def uptime(today: date) -> str:
-    months = (today.year - JOINED.year) * 12 + today.month - JOINED.month
-    if today.day < JOINED.day:
-        months -= 1
-    anchor_month = JOINED.month - 1 + months
-    anchor = date(JOINED.year + anchor_month // 12, anchor_month % 12 + 1, JOINED.day)
-    days = (today - anchor).days
-    years, months = divmod(months, 12)
+# ------------------------------------------------------------------ portrait
 
-    def unit(n, word):
-        return f"{n} {word}{'' if n == 1 else 's'}"
+def _filled(mask: np.ndarray) -> np.ndarray:
+    """Fill the subject from the border: everything it encloses is inside."""
+    h, w = mask.shape
+    outside = np.zeros_like(mask)
+    dq = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if not mask[y, x] and not outside[y, x]:
+                outside[y, x] = True
+                dq.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if not mask[y, x] and not outside[y, x]:
+                outside[y, x] = True
+                dq.append((y, x))
+    while dq:
+        y, x = dq.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and not mask[ny, nx] and not outside[ny, nx]:
+                outside[ny, nx] = True
+                dq.append((ny, nx))
+    return ~outside
 
-    return f"{unit(years, 'year')}, {unit(months, 'month')}, {unit(days, 'day')}"
+
+def _largest(mask: np.ndarray) -> np.ndarray:
+    seen = np.zeros_like(mask, dtype=bool)
+    best = np.zeros_like(mask, dtype=bool)
+    h, w = mask.shape
+    for sy in range(h):
+        for sx in range(w):
+            if not mask[sy, sx] or seen[sy, sx]:
+                continue
+            comp = np.zeros_like(mask, dtype=bool)
+            dq = deque([(sy, sx)])
+            seen[sy, sx] = True
+            while dq:
+                y, x = dq.popleft()
+                comp[y, x] = True
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        dq.append((ny, nx))
+            if comp.sum() > best.sum():
+                best = comp
+    return best
+
+
+def art_lines(tone: dict | None = None, angle: float = ANGLE) -> list[str]:
+    """The portrait as rows of characters, one character per cell."""
+    t = dict(TONE, **(tone or {}))
+    im = Image.open(SRC).convert("L")
+    # Rotate about the shoulders, not the middle of the frame: the reference
+    # has the head tilted while the body stays under it, and spinning about the
+    # centre swings the shoulders out from under the head instead.
+    w0, h0 = im.size
+    pad = int(0.35 * w0)
+    canvas = Image.new("L", (w0 + 2 * pad, h0 + 2 * pad), 255)
+    canvas.paste(im, (pad, pad))
+    pivot = (pad + t["pivot"][0] * w0, pad + t["pivot"][1] * h0)
+    rot = canvas.rotate(-angle, resample=Image.BICUBIC, center=pivot, fillcolor=255)
+    a = np.asarray(rot).astype(np.float32) / 255.0
+    ink = np.clip((0.93 - a) / (0.93 - 0.22), 0, 1)
+    smooth = np.asarray(Image.fromarray((ink * 255).astype(np.uint8))
+                        .filter(ImageFilter.GaussianBlur(2.0))).astype(np.float32) / 255.0
+
+    # The print's dots closed up and filled give the head and the shoulders as
+    # one mass, so the face is drawn at a floor tone instead of dissolving into
+    # blank cells the way the bare print would.
+    solid = Image.fromarray(((smooth > 0.02) * 255).astype(np.uint8))
+    solid = solid.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.MinFilter(13))
+    mask = _largest(_filled(np.asarray(solid) > 127))
+
+    # Crop to the subject: the reference fills its panel top to bottom, and a
+    # frame of empty photo above the crown is what pushed the head down.
+    ys, xs = np.where(mask)
+    h, w = mask.shape
+    my, mx = t["margin"] * h, t["margin"] * w
+    y0, y1 = max(0, int(ys.min() - my)), min(h, int(ys.max() + my))
+    x0, x1 = int(xs.min() - mx), int(xs.max() + mx)
+    # The rotated subject sits left of centre (the shoulders swing out to the
+    # left), so the window is nudged right to bring the head back to the middle
+    # of the panel, the way the reference has it.
+    shift = int(t["xshift"] * (x1 - x0))
+    x0, x1 = max(0, x0 + shift), min(w, x1 + shift)
+    ink, smooth = ink[y0:y1, x0:x1], smooth[y0:y1, x0:x1]
+    mask = mask[y0:y1, x0:x1]
+
+    def cells(arr):
+        return np.asarray(Image.fromarray((arr * 255).astype(np.uint8))
+                          .resize((ACOLS, AROWS), Image.BOX)).astype(np.float32) / 255.0
+
+    ci = cells(smooth)
+    cm = np.clip(cells(mask.astype(np.float32)) * 1.9, 0, 1)
+    tone_map = np.clip((ci - t["t0"]) / (t["t1"] - t["t0"]), 0, 1) ** t["gamma"]
+    # Feature pass: the print's face is nearly bare paper, so the brow line, the
+    # lids and the lip line are the only things describing it. They come back as
+    # extra ink at one to two cells, which is the scale the face has here.
+    cimg = Image.fromarray((ci * 255).astype(np.uint8))
+    closing = np.asarray(cimg.filter(ImageFilter.MaxFilter(3))
+                         .filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255.0
+    feat = np.clip(closing - ci, 0, None)
+    ref = np.percentile(feat[feat > 0], 95) if (feat > 0).any() else 1.0
+    feat = np.clip(feat / (ref + 1e-6), 0, 1)
+    tone_map = np.clip(tone_map + t["feat"] * feat, 0, 1)
+    # The print is flat inside the hair, so the blurred cell carries no texture
+    # there. The unblurred cell still holds the screen's own grain; adding the
+    # difference back keeps the mass from reading as a solid black hole.
+    grain = cells(ink) - ci
+    target = np.clip(cm * (t["floor"] + (1 - t["floor"]) * tone_map)
+                     + t["texture"] * grain * cm, 0, 1) * t["gain"]
+    # The print is flat inside the hair, so every cell there lands on the same
+    # character and the mass reads as a solid block. An ordered dither breaks
+    # those flats into two neighbouring characters, which is what gives the
+    # reference its texture.
+    if t["dither"]:
+        bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6],
+                          [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32) / 16.0 - 0.5
+        target = target + t["dither"] * bayer[np.arange(AROWS)[:, None] % 4,
+                                              np.arange(ACOLS)[None, :] % 4] * (cm > 0.5)
+    target = np.clip(target, 0, 1)
+
+    top = max(COV.values())
+    return ["".join(min(RAMP, key=lambda c: abs(COV[c] - v * top)) for v in row)
+            for row in target]
+
+
+def svg_defs() -> str:
+    s = DATA["size"] / DATA["upem"]
+    out = ["<defs>"]
+    for g in DATA["ramp"]:
+        if g["ch"] == " ":
+            continue
+        out.append(f'<g id="a{ord(g["ch"])}" transform="scale({s:.6f},-{s:.6f})">'
+                   f'<path d="{g["d"]}"/></g>')
+    out.append("</defs>")
+    return "".join(out)
+
+
+def svg_art(lines: list[str], x0: float, y0: float, colour: str) -> str:
+    baseline = (LINE + CAP) / 2.0
+    parts = [f'<g fill="{colour}">']
+    for r, row in enumerate(lines):
+        y = y0 + r * LINE + baseline
+        for c, ch in enumerate(row):
+            if ch == " ":
+                continue
+            parts.append(f'<use xlink:href="#a{ord(ch)}" x="{x0 + c * ADVANCE:.1f}" '
+                         f'y="{y:.1f}"/>')
+    parts.append("</g>")
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------------- text
 
 def kv(key: str, value: str, width: int) -> list[tuple[str, str]]:
-    """'. Key: ...... value' padded to `width` characters."""
+    """'Key: ...... value' padded to `width` characters."""
     head, tail = f"{key}:", f" {value}"
-    dots = width - 2 - len(head) - len(tail) - 1
-    if dots < 2:
+    dots = width - len(head) - len(tail) - 1
+    if dots < 1:
         raise ValueError(f"line too long for {width} cols: {key}: {value}")
-    return [("dim", ". "), ("key", key), ("text", ":"), ("dim", " " + "." * dots), ("value", tail)]
+    return [("text", key), ("text", ":"), ("dim", " " + "." * dots), ("value", tail)]
 
 
 def rule(title: str, width: int) -> list[tuple[str, str]]:
-    return [("text", title + " "), ("dim", "—" * (width - len(title) - 1))]
+    return [("text", title + " "), ("dim", "\u2014" * (width - len(title) - 1))]
 
 
-STAT_SPLIT = 36  
+def stat_pair(left: tuple[str, str], right: tuple[str, str],
+              width: int) -> list[tuple[str, str]]:
+    """Two key/values on one line split by ' | '."""
+    right_spans = kv(*right, width - STAT_SPLIT - 3 + 2)
+    return kv(*left, STAT_SPLIT) + [("dim", " | ")] + right_spans
 
 
-def stat_pair(left: tuple[str, str], right: tuple[str, str], width: int) -> list[tuple[str, str]]:
-    """Two key/values on one line split by ' | ', like the sample's stats rows."""
-    right_spans = kv(*right, width - STAT_SPLIT - 3 + 2)[1:] 
-    return kv(*left, STAT_SPLIT) + [("text", " | ")] + right_spans
-
-
-def info_lines(stats: dict, today: date) -> list[list[tuple[str, str]]]:
-    lines = [rule("siva@sivadheeraj5356", WIDTH)]
+def info_lines(stats: dict) -> list[list[tuple[str, str]]]:
+    lines = [rule("siva@sivadheeraj5356", COLS)]
     for row in PROFILE:
-        if row is None:
-            lines.append([("dim", ".")])
-        elif row == "{stats_repos}":
+        if row == "{stats_repos}":
             lines.append(stat_pair(("Repos", f"{stats['repos']} {{Own: {stats['contributed']}}}"),
-                                   ("Contributions", f"{stats['commits']:,}"), WIDTH))
+                                   ("Contributions", f"{stats['commits']:,}"), COLS))
         elif row == "{stats_commits}":
             lines.append(stat_pair(("Followers", f"{stats['followers']:,}"),
-                                   ("Stars", f"{stats['stars']:,}"), WIDTH))
+                                   ("Stars", f"{stats['stars']:,}"), COLS))
         elif row[1] is None:
-            lines.append(rule(row[0], WIDTH))
+            lines.append(rule(row[0], COLS))
         else:
-            key, value = row
-            lines.append(kv(key, value.format(uptime=uptime(today)), WIDTH))
+            lines.append(kv(row[0], row[1], COLS))
     return lines
 
 
-def densify_ascii(line: str, steps: int) -> str:
-    """Push every glyph `steps` further up the ramp (denser ink on a light ground)."""
-    last = len(RAMP) - 1
-    return "".join(RAMP[min(last, RAMP.index(ch) + steps)] if ch in RAMP[1:] else ch for ch in line)
+# -------------------------------------------------------------------- render
+
+def art_origin(art: list[str]) -> tuple[float, float]:
+    """Where the grid goes so the first inked cell sits at the reference's."""
+    rows = [r for r, line in enumerate(art) if line.strip()]
+    cols = [c for c in range(max(len(l) for l in art))
+            if any(l[c] != " " for l in art if len(l) > c)]
+    return AX - cols[0] * ADVANCE, AY - rows[0] * LINE
 
 
-def invert_ascii(line: str) -> str:
-    last = len(RAMP) - 1
-    return "".join(RAMP[last + 1 - RAMP.index(ch)] if ch in RAMP[1:] else ch for ch in line)
-
-
-def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
-           half: list[tuple[float, float, float]] | None = None,
-           chars: list[str] | None = None, stacked: bool = False) -> str:
-    ascii_cols = max(len(l) for l in portrait)
-    ascii_w = max(ascii_cols * ASCII_CHAR_W, PANEL_W)
-    ascii_h = len(portrait) * ASCII_LINE
-    info_w = WIDTH * INFO_CHAR_W
-    info_h = len(info) * INFO_LINE
-    palette_h = 0
-    gh = 0.0
-    art_w, art_h = ascii_w, ascii_h
-    if chars is not None:
-        import make_charface as _cf
-        gw = len(chars[0]) * _cf.ADVANCE
-        gh = len(chars) * _cf.LINE
-        art_w, art_h = max(gw, PANEL_W), gh
-    if stacked:
-        content_w = max(art_w, info_w)
-        content_h = gh + GAP + info_h
-    else:
-        content_w = art_w + GAP + info_w
-        content_h = max(art_h, info_h + palette_h)
-    width = round(PAD * 2 + content_w)
-    height = round(PAD * 2 + content_h)
-
-    colours = {k: theme[k] for k in ("text", "key", "value", "dim")}
+def render(theme: dict, art: list[str], info: list[list[tuple[str, str]]]) -> str:
+    col = {k: theme[k] for k in ("text", "value", "dim")}
+    art_x, art_y = art_origin(art)
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-        f'width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" font-family="Consolas, \'Courier New\', monospace">',
+        f'width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+        f'font-family="Consolas, \'Courier New\', monospace">',
         "<style>text { white-space: pre; }</style>",
-        f'<rect width="{width}" height="{height}" rx="15" fill="{theme["bg"]}"/>',
+        f'<rect width="{W}" height="{H}" rx="{RADIUS}" fill="{theme["bg"]}"/>',
+        svg_defs(),
+        svg_art(art, art_x, art_y, theme["art"]),
     ]
-
-    y0 = PAD + (content_h - ascii_h) / 2 + ASCII_LINE * 0.8
-    if half is not None:
-        from make_halftone import svg_group
-        out.append(svg_group(half, theme["ascii"], PAD, PAD + (content_h - ascii_h) / 2))
-    if chars is not None:
-        import make_charface as cf
-        gw = len(chars[0]) * cf.ADVANCE
-        gh = len(chars) * cf.LINE
-        out.append(cf.svg_defs())
-        out.append(f'<g fill="{theme["ascii"]}">')
-        # Centred in the portrait column, not in the whole content: side by side
-        # the text block sits to its right, and centring on the card pushes the
-        # grid into it.
-        cx = PAD + ((content_w - gw) / 2 if stacked else (art_w - gw) / 2)
-        cy = PAD if stacked else PAD + (content_h - gh) / 2
-        out.append(cf.svg_group(chars, cx, cy))
-        out.append("</g>")
-    out.append(f'<g fill="{theme["ascii"]}" font-size="{ASCII_FONT}">')
-    for i, line in enumerate(portrait if (half is None and chars is None) else []):
-        line = line.ljust(ascii_cols)
-        if theme.get("density"):
-            line = densify_ascii(line, theme["density"])
-        if theme["invert"]:
-            line = invert_ascii(line)
-        out.append(
-            f'<text x="{PAD}" y="{y0 + i * ASCII_LINE:.1f}" textLength="{ascii_w:.1f}" '
-            f'lengthAdjust="spacing">{escape(line)}</text>'
-        )
-    out.append("</g>")
-
-    x = PAD + (content_w - info_w) / 2 if stacked else PAD + ascii_w + GAP
-    if stacked:
-        y1 = PAD + gh + GAP + INFO_LINE * 0.8
-    else:
-        y1 = PAD + (content_h - (info_h + palette_h)) / 2 + INFO_LINE * 0.8
-    out.append(f'<g font-size="{INFO_FONT}">')
     for i, spans in enumerate(info):
         n = sum(len(t) for _, t in spans)
-        tspans = "".join(f'<tspan fill="{colours[s]}">{escape(t)}</tspan>' for s, t in spans)
-        out.append(
-            f'<text x="{x:.1f}" y="{y1 + i * INFO_LINE:.1f}" textLength="{n * INFO_CHAR_W:.1f}" '
-            f'lengthAdjust="spacing">{tspans}</text>'
-        )
-    out.append("</g>")
+        tspans = "".join(f'<tspan fill="{col[s]}">{escape(t)}</tspan>' for s, t in spans)
+        out.append(f'<text x="{TX}" y="{TY0 + i * ROW:.1f}" font-size="{TFONT}" '
+                   f'textLength="{n * CHAR_W:.1f}" lengthAdjust="spacing">{tspans}</text>')
+    for i, c in enumerate(theme["palette"]):
+        out.append(f'<rect x="{PAL_X + i * PAL_W}" y="{PAL_Y}" width="{PAL_W}" '
+                   f'height="{PAL_H}" fill="{c}"/>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -246,41 +351,26 @@ def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="use placeholder stats")
-    ap.add_argument("--portrait", choices=("ascii", "halftone", "chars"), default="ascii")
-    ap.add_argument("--suffix", default="", help="appended to the output file name")
-    ap.add_argument("--stacked", action="store_true", help="portrait on top, text under it")
+    ap.add_argument("--stats-file", help="read stats from this json instead of the API")
+    ap.add_argument("--dump-art", action="store_true")
     args = ap.parse_args()
 
-    if args.offline:
+    if args.stats_file:
+        stats = json.loads(Path(args.stats_file).read_text())
+    elif args.offline:
         stats = dict(repos=229, contributed=165, stars=4, commits=3509, followers=4)
     else:
         stats = fetch_stats_public()
     print("stats:", stats)
 
-    portrait = (ROOT / "assets" / "portrait.txt").read_text(encoding="utf-8").splitlines()
-    info = info_lines(stats, date.today())
-    halves: dict[str, list] = {}
-    if args.portrait == "halftone":
-        from make_halftone import dots
-        box_w = max(len(l) for l in portrait) * ASCII_CHAR_W
-        # The chin and collar run off the bottom edge of the card on purpose:
-        # bleeding them past the frame reads as a portrait cropped at the chest,
-        # where an isolated cluster inside the frame reads as a smudge.
-        box_h = len(portrait) * ASCII_LINE + HALFTONE_BLEED
-        halves = {"dark": dots(box_w, box_h, "ink", curve=1.1, rmax=0.50),
-                  "light": dots(box_w, box_h, "ink", curve=0.70)}
-        print("halftone dots:", {k: len(v) for k, v in halves.items()})
-    grids: dict[str, list[str]] = {}
-    if args.portrait == "chars":
-        import make_charface as cf
-        box_w = max(len(l) for l in portrait) * ASCII_CHAR_W
-        grids, (cols, rows) = cf.for_card(PANEL_W, 900)
-        print(f"chars: {cols}x{rows}")
+    art = art_lines()
+    if args.dump_art:
+        print("\n".join(art))
+    info = info_lines(stats)
     for name, theme in THEMES.items():
-        path = ROOT / f"{name}_mode{args.suffix}.svg"
-        path.write_text(render(theme, portrait, info, halves.get(name), grids.get(name), args.stacked),
-                        encoding="utf-8")
-        print("wrote", path.name)
+        path = ROOT / f"{name}_mode.svg"
+        path.write_text(render(theme, art, info), encoding="utf-8")
+        print("wrote", path.name, path.stat().st_size, "bytes")
 
 
 if __name__ == "__main__":
