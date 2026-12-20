@@ -1,9 +1,12 @@
-<div align="center">
-  <img width="100%" src="./assets/hero.svg?v=3" alt="Siva Dheeraj - agent evals, RL environments, full-stack products" />
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark_mode.svg?v=1">
+  <img alt="Siva Dheeraj: AI eval and RL engineer" src="light_mode.svg?v=1">
+</picture>
 
-
-<br/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="graph_dark.svg?v=1">
+  <img alt="Daily GitHub contributions for the current month" src="graph_light.svg?v=1">
+</picture>
 
 
 I build agent evaluation platforms, RL environments and full-stack products. Most of my work is about making an AI system check its own output before a person has to.
@@ -38,15 +41,6 @@ I build agent evaluation platforms, RL environments and full-stack products. Mos
 <div align="center">
   <img src="https://skillicons.dev/icons?i=python,ts,js,react,nextjs,nodejs,fastapi,tailwind&theme=dark" alt="Python, TypeScript, JavaScript, React, Next.js, Node.js, FastAPI, Tailwind" /><br/>
   <img src="https://skillicons.dev/icons?i=prisma,postgres,mongodb,docker,vercel,figma,git&theme=dark" alt="Prisma, Postgres, MongoDB, Docker, Vercel, Figma, Git" />
-</div>
-
-
-### Numbers
-
-
-<div align="center">
-  <img height="165" src="https://github-readme-stats.vercel.app/api?username=sivadheeraj5356&show_icons=true&theme=github_dark&hide_border=true&title_color=7fb69a&icon_color=7fb69a" alt="GitHub stats" />
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=sivadheeraj5356&layout=compact&theme=github_dark&hide_border=true&title_color=7fb69a" alt="Top languages" />
 </div>
 
 
