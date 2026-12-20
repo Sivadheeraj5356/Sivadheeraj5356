@@ -28,8 +28,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "glyph_paths.json"
 
 FONT = "/usr/share/fonts/truetype/noto/NotoSansMono-SemiCondensedBlack.ttf"
-SIZE = 24.0
-LINE = 17.25                     # tight leading: the cells stack without gaps
+SIZE = 13.4
+LINE = 9.6312                    # tight leading: the cells stack without gaps
+
+# The six tones the card was signed off with. Pinned, so a rebuild at another
+# size keeps the same characters instead of re-picking near-neighbours.
+KEEP = " ;!720"
 
 # Digits and symbols only, as asked. The ramp below is picked out of these by
 # measured coverage; `prefer` breaks ties toward the ones that read cleanest.
@@ -76,10 +80,13 @@ def build(font_path: str, size: float, line: float) -> dict:
     cmap = font_file.getBestCmap()
     glyphs = font_file.getGlyphSet()
     pil = ImageFont.truetype(font_path, int(round(size)))
-    advance = pil.getlength("0")
+    # Advance from the font's own metrics at the exact size, not from a PIL
+    # measurement at rounded integer size: the paths are drawn scaled by
+    # size/upem, so this is the spacing the card actually gets.
+    advance = font_file["hmtx"][cmap[ord("0")]][0] / upem * size
 
     cov = {c: coverage(c, pil, advance, line, size) for c in CANDIDATES}
-    ramp = pick_ramp(cov)
+    ramp = list(KEEP) if KEEP else pick_ramp(cov)
 
     out = []
     for ch in ramp:
