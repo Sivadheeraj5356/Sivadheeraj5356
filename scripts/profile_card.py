@@ -12,6 +12,7 @@ draws the same shapes on every viewer's machine.
 """
 import argparse
 import json
+import os
 import re
 import urllib.request
 from collections import deque
@@ -95,8 +96,12 @@ THEMES = {
 # --------------------------------------------------------------------- stats
 
 def _get(url: str):
-    req = urllib.request.Request(url, headers={"User-Agent": "profile-readme",
-                                               "Accept": "application/vnd.github+json"})
+    headers = {"User-Agent": "profile-readme",
+               "Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8")
 
