@@ -28,6 +28,7 @@ GLYPHS = ROOT / "assets" / "ascii_glyphs.json"
 USER = "Sivadheeraj5356"
 
 W, H, RADIUS = 972, 378, 12
+PAD = 24                 # still used by contrib_graph.py for its own margins
 
 # Terminal block, measured off the reference: 60 columns of 8.4px starting at
 # x=440, 15 rows on an 18.6px pitch, first baseline at 52.
@@ -78,11 +79,11 @@ PROFILE = [
 
 THEMES = {
     "dark": dict(bg="#1e1e2e", text="#cdd6f4", value="#89b4fa", dim="#6c7086",
-                 art="#cdd6f4",
+                 key="#cba6f7", art="#cdd6f4",
                  palette=["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af",
                           "#89b4fa", "#cba6f7", "#94e2d5", "#bac2de"]),
     "light": dict(bg="#eff1f5", text="#4c4f69", value="#1e66f5", dim="#9ca0b0",
-                  art="#4c4f69",
+                  key="#8839ef", art="#4c4f69",
                   palette=["#9ca0b0", "#d20f39", "#40a02b", "#df8e1d",
                            "#1e66f5", "#8839ef", "#179299", "#acb0be"]),
 }
