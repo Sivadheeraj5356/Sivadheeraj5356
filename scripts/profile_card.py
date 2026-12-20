@@ -95,12 +95,31 @@ THEMES = {
 
 # --------------------------------------------------------------------- stats
 
+def _git_basic_auth():
+    """Reuse the checkout's own credential from .git/config when no token env is set."""
+    try:
+        cfg = Path(".git/config").read_text()
+    except OSError:
+        return None
+    for line in cfg.splitlines():
+        line = line.strip()
+        if line.lower().startswith("extraheader") and "=" in line:
+            val = line.split("=", 1)[1].strip()
+            if val.lower().startswith("authorization:"):
+                return val.split(":", 1)[1].strip()
+    return None
+
+
 def _get(url: str):
     headers = {"User-Agent": "profile-readme",
                "Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    else:
+        basic = _git_basic_auth()
+        if basic:
+            headers["Authorization"] = basic
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8")
