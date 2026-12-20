@@ -55,8 +55,8 @@ AROWS = 29
 
 ANGLE = 20.0             # degrees clockwise
 BOX = (0.04, 0.01, 0.96, 1.0)
-TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.12, gain=0.95,
-            texture=0.60, margin=0.02, feat=0.55, dither=0.16, xshift=0.0,
+TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.05, gain=0.95,
+            texture=0.60, margin=0.09, feat=0.55, dither=0.16, xshift=0.0,
             pivot=(0.5, 0.95))
 
 
@@ -318,11 +318,21 @@ def info_lines(stats: dict) -> list[list[tuple[str, str]]]:
 # -------------------------------------------------------------------- render
 
 def art_origin(art: list[str]) -> tuple[float, float]:
-    """Where the grid goes so the first inked cell sits at the reference's."""
+    """Centre the drawn figure in the portrait panel.
+
+    The figure has to sit inside the panel with air on every side, the way the
+    reference does: anchoring it to a corner let the shoulders run off the
+    bottom left and read as a cropped fragment.
+    """
     rows = [r for r, line in enumerate(art) if line.strip()]
     cols = [c for c in range(max(len(l) for l in art))
             if any(l[c] != " " for l in art if len(l) > c)]
-    return AX - cols[0] * ADVANCE, AY - rows[0] * LINE
+    w = (cols[-1] - cols[0] + 1) * ADVANCE
+    h = (rows[-1] - rows[0] + 1) * LINE
+    panel_w, panel_h = ACOLS * ADVANCE, AROWS * LINE
+    cx = AX + (panel_w - w) / 2.0
+    cy = AY + (panel_h - h) / 2.0
+    return cx - cols[0] * ADVANCE, cy - rows[0] * LINE
 
 
 def render(theme: dict, art: list[str], info: list[list[tuple[str, str]]]) -> str:
