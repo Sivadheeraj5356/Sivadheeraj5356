@@ -33,8 +33,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "me.jpg"
 GLYPHS = ROOT / "assets" / "glyph_paths.json"
 
-# Head, hair crown to chin.
-CROP = (100, 30, 355, 318)   # head, hair crown to chin
+# Head, hair crown to chin. The bottom is below the jaw, not at the mouth: the
+# mouth sits at 245-275 and the chin runs to about 345, and stopping at the
+# mouth is what cut the chin off the earlier card.
+CROP = (100, 32, 355, 326)
 
 DATA = json.loads(GLYPHS.read_text())
 FONT_SIZE = DATA["size"]
@@ -119,14 +121,41 @@ def fields(cols: int, rows: int, feat: float = 0.0, lift: float = 1.0,
         ink = np.clip(ink + sharpen * (ink - np.asarray(g).astype(np.float32) / 255.0), 0, 1)
     ink = np.clip((ink - t0) / (t1 - t0), 0, 1) ** lift
 
-    # Head mask: the print's dots closed up and filled.
-    solid = Image.fromarray(((smooth > 0.03) * 255).astype(np.uint8))
-    solid = solid.filter(ImageFilter.MaxFilter(2 * SCALE + 1)).filter(ImageFilter.MinFilter(2 * SCALE + 1))
+    # Head mask: the print's dots closed up and filled. The closing is a few
+    # pixels, not a couple of cells: a wide one swallows the whole panel and
+    # the mask stops describing a head, which is what let the chin float.
+    solid = Image.fromarray(((smooth > 0.06) * 255).astype(np.uint8))
+    solid = solid.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
     mask = _filled(np.asarray(solid) > 127)
     mask = np.asarray(Image.fromarray((mask * 255).astype(np.uint8))
                       .filter(ImageFilter.GaussianBlur(SCALE * 0.8))
                       .resize((cols, rows), Image.BOX)).astype(np.float32) / 255.0
     mask = np.clip(mask * 1.8, 0, 1)
+    # Keep the head only: the print has stray specks around the jaw and the
+    # collar, and a speck that survives the ramp reads as a detached piece of
+    # face. Everything not joined to the largest mass is dropped.
+    solid_cells = mask > 0.35
+    seen = np.zeros_like(solid_cells, dtype=bool)
+    best = np.zeros_like(solid_cells, dtype=bool)
+    hh, ww = solid_cells.shape
+    for sy in range(hh):
+        for sx in range(ww):
+            if not solid_cells[sy, sx] or seen[sy, sx]:
+                continue
+            comp = np.zeros_like(solid_cells, dtype=bool)
+            dq = deque([(sy, sx)])
+            seen[sy, sx] = True
+            while dq:
+                y, x = dq.popleft()
+                comp[y, x] = True
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < hh and 0 <= nx < ww and solid_cells[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        dq.append((ny, nx))
+            if comp.sum() > best.sum():
+                best = comp
+    mask = mask * best
 
     if hard:
         # Median the cell mask before thresholding: the print's dot cloud has
@@ -154,7 +183,8 @@ def ease_masses(ink: np.ndarray, amount: float = 0.28) -> np.ndarray:
 
 
 def grid(ink: np.ndarray, mask: np.ndarray, mode: str = "ink",
-         gain: float = 1.0, floor: float = 0.0) -> list[str]:
+         gain: float = 1.0, floor: float = 0.0,
+         edge: np.ndarray | None = None, edge_tone: float = 0.0) -> list[str]:
     """Characters per cell. mode=ink draws tone as ink (light card), mode=lit
     draws tone as light inside the head (dark card).
 
@@ -166,6 +196,12 @@ def grid(ink: np.ndarray, mask: np.ndarray, mode: str = "ink",
         target = mask * (floor + (1 - floor) * (1.0 - ink) ** 1.1)
     else:
         target = mask * (floor + (1 - floor) * ink)
+    if edge is not None and edge_tone:
+        # The head's own edge, drawn as the lightest tone. The print's outline
+        # is faint enough that the face otherwise reads as a floating mouth
+        # under a cap of hair; this is what holds the head together as one
+        # shape from the crown to the chin.
+        target = np.maximum(target, edge * edge_tone)
     top = max(COV.values())
     rows, cols = ink.shape
     out = []
@@ -183,20 +219,35 @@ def grid(ink: np.ndarray, mask: np.ndarray, mode: str = "ink",
 # as a texture instead of a hole.
 TUNE = dict(t1=0.55, lift=1.30, hard=True)
 EASE = 0.25
-FLOOR = {"light": 0.16, "dark": 0.12}
+FLOOR = {"light": 0.10, "dark": 0.0}
 
 
 AIR_TOP, AIR_BOTTOM, AIR_SIDE = 3, 4, 1   # blank cells inside the panel
 
 
-def for_card(box_w: float, box_h: float):
+def for_card(box_w: float, box_h: float, tune: dict | None = None,
+             floor: dict | None = None):
     """{"light": grid, "dark": grid} and the grid size, for the card panel."""
     cols, rows = fit(box_w, box_h)
-    ink, mask = fields(cols, rows, **TUNE)
+    ink, mask = fields(cols, rows, **(tune or TUNE))
     ink = ease_masses(ink, EASE)
+    fl = floor or FLOOR
+    # The dark card draws the same ink as light marks on a dark ground, so the
+    # print's faint skin texture comes up much stronger there. Squaring the
+    # tone drops that texture back to the background and leaves the hair, the
+    # brows, the eyes and the mouth carrying the face.
+    GAMMA = {"light": 1.0, "dark": 1.9}
     out = {}
-    for name, mode in (("light", "ink"), ("dark", "lit")):
-        lines = grid(ink, mask, mode, floor=FLOOR[name])
+    # Both themes draw tone as ink: dense cells are dark on the light card and
+    # bright on the dark one. That is what keeps the hair the heavy mass in
+    # both, with the eyes as the darkest thing in the face.
+    mimg = Image.fromarray((mask * 255).astype(np.uint8))
+    eroded = np.asarray(mimg.filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255.0
+    edge = np.clip(mask - eroded, 0, 1)
+    EDGE = {"light": 0.30, "dark": 0.34}
+    for name, mode in (("light", "ink"), ("dark", "ink")):
+        lines = grid(ink ** GAMMA[name], mask, mode, floor=fl[name],
+                     edge=edge, edge_tone=EDGE[name])
         lines = [" " * (cols + 2 * AIR_SIDE)] * AIR_TOP + [" " * AIR_SIDE + l + " " * AIR_SIDE for l in lines] \
                 + [" " * (cols + 2 * AIR_SIDE)] * AIR_BOTTOM
         out[name] = lines
