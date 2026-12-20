@@ -15,6 +15,7 @@ USER = "Sivadheeraj5356"
 JOINED = date(2023, 8, 4)
 
 WIDTH = 62
+PANEL_W = 502      # portrait panel width; the character grid needs the columns
 
 
 PROFILE = [
@@ -54,7 +55,7 @@ THEMES = {
 PAD = 28
 HALFTONE_BLEED = 44   # extra portrait height that hangs past the card bottom
 ASCII_FONT, ASCII_CHAR_W, ASCII_LINE = 8.2, 5.0, 9.8
-INFO_FONT, INFO_CHAR_W, INFO_LINE = 15, 9.0, 20.0
+INFO_FONT, INFO_CHAR_W, INFO_LINE = 13.5, 8.1, 22.0
 GAP = 28
 PAL_W, PAL_H, PAL_GAP, PAL_TOP = 24, 14, 0, 12  # neofetch colour blocks
 
@@ -161,20 +162,31 @@ def invert_ascii(line: str) -> str:
 
 
 def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
-           half: list[tuple[float, float, float]] | None = None) -> str:
+           half: list[tuple[float, float, float]] | None = None,
+           chars: list[str] | None = None, stacked: bool = False) -> str:
     ascii_cols = max(len(l) for l in portrait)
-    ascii_w = ascii_cols * ASCII_CHAR_W
+    ascii_w = max(ascii_cols * ASCII_CHAR_W, PANEL_W)
     ascii_h = len(portrait) * ASCII_LINE
     info_w = WIDTH * INFO_CHAR_W
     info_h = len(info) * INFO_LINE
     palette_h = 0
-    content_h = max(ascii_h, info_h + palette_h)
-    width = round(PAD * 2 + ascii_w + GAP + info_w)
+    gh = 0.0
+    if chars is not None:
+        import make_charface as _cf
+        gh = len(chars) * _cf.LINE
+    if stacked:
+        content_w = max(PANEL_W, info_w)
+        content_h = gh + GAP + info_h
+    else:
+        content_w = ascii_w + GAP + info_w
+        content_h = max(ascii_h, info_h + palette_h, gh)
+    width = round(PAD * 2 + content_w)
     height = round(PAD * 2 + content_h)
 
     colours = {k: theme[k] for k in ("text", "key", "value", "dim")}
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" font-family="Consolas, \'Courier New\', monospace">',
         "<style>text { white-space: pre; }</style>",
         f'<rect width="{width}" height="{height}" rx="15" fill="{theme["bg"]}"/>',
@@ -184,8 +196,18 @@ def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
     if half is not None:
         from make_halftone import svg_group
         out.append(svg_group(half, theme["ascii"], PAD, PAD + (content_h - ascii_h) / 2))
+    if chars is not None:
+        import make_charface as cf
+        gw = len(chars[0]) * cf.ADVANCE
+        gh = len(chars) * cf.LINE
+        out.append(cf.svg_defs())
+        out.append(f'<g fill="{theme["ascii"]}">')
+        cx = PAD + (content_w - gw) / 2
+        cy = PAD if stacked else PAD + (content_h - gh) / 2
+        out.append(cf.svg_group(chars, cx, cy))
+        out.append("</g>")
     out.append(f'<g fill="{theme["ascii"]}" font-size="{ASCII_FONT}">')
-    for i, line in enumerate(portrait if half is None else []):
+    for i, line in enumerate(portrait if (half is None and chars is None) else []):
         line = line.ljust(ascii_cols)
         if theme.get("density"):
             line = densify_ascii(line, theme["density"])
@@ -197,8 +219,11 @@ def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
         )
     out.append("</g>")
 
-    x = PAD + ascii_w + GAP
-    y1 = PAD + (content_h - (info_h + palette_h)) / 2 + INFO_LINE * 0.8
+    x = PAD + (content_w - info_w) / 2 if stacked else PAD + ascii_w + GAP
+    if stacked:
+        y1 = PAD + gh + GAP + INFO_LINE * 0.8
+    else:
+        y1 = PAD + (content_h - (info_h + palette_h)) / 2 + INFO_LINE * 0.8
     out.append(f'<g font-size="{INFO_FONT}">')
     for i, spans in enumerate(info):
         n = sum(len(t) for _, t in spans)
@@ -215,8 +240,9 @@ def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="use placeholder stats")
-    ap.add_argument("--portrait", choices=("ascii", "halftone"), default="ascii")
+    ap.add_argument("--portrait", choices=("ascii", "halftone", "chars"), default="ascii")
     ap.add_argument("--suffix", default="", help="appended to the output file name")
+    ap.add_argument("--stacked", action="store_true", help="portrait on top, text under it")
     args = ap.parse_args()
 
     if args.offline:
@@ -238,9 +264,16 @@ def main() -> None:
         halves = {"dark": dots(box_w, box_h, "ink", curve=1.1, rmax=0.50),
                   "light": dots(box_w, box_h, "ink", curve=0.70)}
         print("halftone dots:", {k: len(v) for k, v in halves.items()})
+    grids: dict[str, list[str]] = {}
+    if args.portrait == "chars":
+        import make_charface as cf
+        box_w = max(len(l) for l in portrait) * ASCII_CHAR_W
+        grids, (cols, rows) = cf.for_card(PANEL_W, 900)
+        print(f"chars: {cols}x{rows}")
     for name, theme in THEMES.items():
         path = ROOT / f"{name}_mode{args.suffix}.svg"
-        path.write_text(render(theme, portrait, info, halves.get(name)), encoding="utf-8")
+        path.write_text(render(theme, portrait, info, halves.get(name), grids.get(name), args.stacked),
+                        encoding="utf-8")
         print("wrote", path.name)
 
 
