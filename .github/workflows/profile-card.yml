@@ -1,0 +1,58 @@
+name: Profile Cards Update
+
+on:
+  schedule:
+    - cron: '0 19 * * *'   # 00:30 Asia/Kolkata
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render profile cards and contribution graph
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install --quiet pillow numpy
+
+      - name: Render cards
+        run: |
+          python scripts/profile_card.py --portrait halftone
+          python scripts/contrib_graph.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          CARDS="dark_mode.svg light_mode.svg graph_dark.svg graph_light.svg"
+          for attempt in 1 2 3; do
+            git add $CARDS
+            if git diff --cached --quiet; then
+              echo "Cards unchanged."
+              exit 0
+            fi
+            perl -pi -e 's/\?v=(\d+)/"?v=".($1+1)/e' README.md
+            git add $CARDS README.md
+            git commit -m "chore: update profile cards"
+            if git push; then
+              exit 0
+            fi
+            echo "main moved during the render (attempt $attempt); re-rendering on top of it."
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/profile_card.py --portrait halftone
+            python scripts/contrib_graph.py
+          done
+          echo "Could not push after 3 attempts."
+          exit 1
