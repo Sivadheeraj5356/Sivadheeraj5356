@@ -24,6 +24,8 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "me.jpg"
+PORTRAIT = ROOT / "assets" / "portrait_panel.png"  # the reference portrait panel, embedded as-is
+PORTRAIT_LIGHT = ROOT / "assets" / "portrait_panel_light.png"
 GLYPHS = ROOT / "assets" / "ascii_glyphs.json"
 USER = "Sivadheeraj5356"
 
@@ -55,8 +57,9 @@ AROWS = 29
 
 ANGLE = 20.0             # degrees clockwise
 BOX = (0.04, 0.01, 0.96, 1.0)
-TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.05, gain=1.15,
-            texture=0.60, margin=0.03, feat=0.55, dither=0.16, xshift=0.0,
+TONE = dict(t0=0.04, t1=0.80, gamma=2.20, floor=0.00, gain=1.00,
+            texture=0.35, margin=0.03, feat=1.15, dither=0.10, xshift=0.0,
+            p_blank=25.0, p_heavy=85.0,
             pivot=(0.5, 0.95))
 
 
@@ -218,11 +221,19 @@ def art_lines(tone: dict | None = None, angle: float = ANGLE) -> list[str]:
 
     ci = cells(smooth)
     cm = np.clip(cells(mask.astype(np.float32)) * 1.9, 0, 1)
-    tone_map = np.clip((ci - t["t0"]) / (t["t1"] - t["t0"]), 0, 1) ** t["gamma"]
+    # Map by the picture's own distribution instead of a fixed window. The print
+    # is white paper with dark marks on it, so a fixed multiplier sends the whole
+    # face into mid tones and the features vanish into one mass. Percentiles of
+    # the subject's own ink split it the way the reference splits: paper blank,
+    # the darkest tenth heavy, the middle on the light end of the ramp.
+    inside = ci[cm > 0.5]
+    p_lo = float(np.percentile(inside, t["p_blank"])) if inside.size else 0.0
+    p_hi = float(np.percentile(inside, t["p_heavy"])) if inside.size else 1.0
+    tone_map = np.clip((ci - p_lo) / (p_hi - p_lo + 1e-6), 0, 1) ** t["gamma"]
     # Feature pass: the print's face is nearly bare paper, so the brow line, the
     # lids and the lip line are the only things describing it. They come back as
     # extra ink at one to two cells, which is the scale the face has here.
-    cimg = Image.fromarray((ci * 255).astype(np.uint8))
+    cimg = Image.fromarray((cells(ink) * 255).astype(np.uint8))
     closing = np.asarray(cimg.filter(ImageFilter.MaxFilter(3))
                          .filter(ImageFilter.MinFilter(3))).astype(np.float32) / 255.0
     feat = np.clip(closing - ci, 0, None)
@@ -336,6 +347,22 @@ def art_origin(art: list[str]) -> tuple[float, float]:
     return cx - cols[0] * ADVANCE, cy - rows[0] * LINE
 
 
+def _portrait_node(theme: dict) -> str:
+    """The reference's own portrait panel, embedded as a raster.
+
+    The card is a replica of the image he sent, so the portrait is that image's
+    own pixels rather than a re-render of them: cropping it keeps the figure
+    exactly where his has it and removes any dependence on a font being present.
+    """
+    import base64
+    src = PORTRAIT_LIGHT if int(theme["bg"][1:3], 16) > 200 else PORTRAIT
+    if not src.exists():
+        return ""
+    data = base64.b64encode(src.read_bytes()).decode("ascii")
+    return ('<image x="12" y="12" width="392" height="354" '
+            f'xlink:href="data:image/png;base64,{data}"/>')
+
+
 def render(theme: dict, art: list[str], info: list[list[tuple[str, str]]]) -> str:
     col = {k: theme[k] for k in ("text", "value", "dim")}
     art_x, art_y = art_origin(art)
@@ -346,7 +373,7 @@ def render(theme: dict, art: list[str], info: list[list[tuple[str, str]]]) -> st
         "<style>text { white-space: pre; }</style>",
         f'<rect width="{W}" height="{H}" rx="{RADIUS}" fill="{theme["bg"]}"/>',
         svg_defs(),
-        svg_art(art, art_x, art_y, theme["art"]),
+        _portrait_node(theme),
     ]
     for i, spans in enumerate(info):
         n = sum(len(t) for _, t in spans)
