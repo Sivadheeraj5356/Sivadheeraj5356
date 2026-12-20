@@ -15,7 +15,7 @@ USER = "Sivadheeraj5356"
 JOINED = date(2023, 8, 4)
 
 WIDTH = 62
-PANEL_W = 502      # portrait panel width; the character grid needs the columns
+PANEL_W = 432      # portrait panel width; 57 character cells at 7.55 plus air
 
 
 PROFILE = [
@@ -52,11 +52,11 @@ THEMES = {
                            "#04a5e5", "#dc8a78", "#7287fd", "#ffffff"]),
 }
 
-PAD = 28
-HALFTONE_BLEED = 44   # extra portrait height that hangs past the card bottom
-ASCII_FONT, ASCII_CHAR_W, ASCII_LINE = 8.2, 5.0, 9.8
-INFO_FONT, INFO_CHAR_W, INFO_LINE = 13.5, 8.1, 22.0
-GAP = 28
+PAD = 24
+HALFTONE_BLEED = 38   # extra portrait height that hangs past the card bottom
+ASCII_FONT, ASCII_CHAR_W, ASCII_LINE = 6.8, 4.15, 8.15
+INFO_FONT, INFO_CHAR_W, INFO_LINE = 12.0, 6.95, 19.5
+GAP = 24
 PAL_W, PAL_H, PAL_GAP, PAL_TOP = 24, 14, 0, 12  # neofetch colour blocks
 
 
@@ -171,15 +171,18 @@ def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
     info_h = len(info) * INFO_LINE
     palette_h = 0
     gh = 0.0
+    art_w, art_h = ascii_w, ascii_h
     if chars is not None:
         import make_charface as _cf
+        gw = len(chars[0]) * _cf.ADVANCE
         gh = len(chars) * _cf.LINE
+        art_w, art_h = max(gw, PANEL_W), gh
     if stacked:
-        content_w = max(PANEL_W, info_w)
+        content_w = max(art_w, info_w)
         content_h = gh + GAP + info_h
     else:
-        content_w = ascii_w + GAP + info_w
-        content_h = max(ascii_h, info_h + palette_h, gh)
+        content_w = art_w + GAP + info_w
+        content_h = max(art_h, info_h + palette_h)
     width = round(PAD * 2 + content_w)
     height = round(PAD * 2 + content_h)
 
@@ -202,7 +205,10 @@ def render(theme: dict, portrait: list[str], info: list[list[tuple[str, str]]],
         gh = len(chars) * cf.LINE
         out.append(cf.svg_defs())
         out.append(f'<g fill="{theme["ascii"]}">')
-        cx = PAD + (content_w - gw) / 2
+        # Centred in the portrait column, not in the whole content: side by side
+        # the text block sits to its right, and centring on the card pushes the
+        # grid into it.
+        cx = PAD + ((content_w - gw) / 2 if stacked else (art_w - gw) / 2)
         cy = PAD if stacked else PAD + (content_h - gh) / 2
         out.append(cf.svg_group(chars, cx, cy))
         out.append("</g>")
