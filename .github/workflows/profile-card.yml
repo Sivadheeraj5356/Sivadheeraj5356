@@ -28,7 +28,7 @@ jobs:
 
       - name: Render cards
         run: |
-          python scripts/profile_card.py --portrait halftone
+          python scripts/profile_card.py --portrait chars --stacked
           python scripts/contrib_graph.py
 
       - name: Commit if changed
@@ -51,7 +51,7 @@ jobs:
             echo "main moved during the render (attempt $attempt); re-rendering on top of it."
             git fetch origin main
             git reset --hard origin/main
-            python scripts/profile_card.py --portrait halftone
+            python scripts/profile_card.py --portrait chars --stacked
             python scripts/contrib_graph.py
           done
           echo "Could not push after 3 attempts."
