@@ -56,7 +56,7 @@ AROWS = 29
 ANGLE = 20.0             # degrees clockwise
 BOX = (0.04, 0.01, 0.96, 1.0)
 TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.05, gain=0.95,
-            texture=0.60, margin=0.09, feat=0.55, dither=0.16, xshift=0.0,
+            texture=0.60, margin=0.03, feat=0.55, dither=0.16, xshift=0.0,
             pivot=(0.5, 0.95))
 
 
