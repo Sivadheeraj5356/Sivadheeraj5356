@@ -55,7 +55,7 @@ AROWS = 29
 
 ANGLE = 20.0             # degrees clockwise
 BOX = (0.04, 0.01, 0.96, 1.0)
-TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.05, gain=0.95,
+TONE = dict(t0=0.04, t1=0.80, gamma=1.30, floor=0.05, gain=1.15,
             texture=0.60, margin=0.03, feat=0.55, dither=0.16, xshift=0.0,
             pivot=(0.5, 0.95))
 
@@ -265,7 +265,8 @@ def svg_defs() -> str:
 
 def svg_art(lines: list[str], x0: float, y0: float, colour: str) -> str:
     baseline = (LINE + CAP) / 2.0
-    parts = [f'<g fill="{colour}">']
+    parts = [f'<g fill="{colour}" stroke="{colour}" stroke-width="0.85"'
+             f' stroke-linejoin="round">']
     for r, row in enumerate(lines):
         y = y0 + r * LINE + baseline
         for c, ch in enumerate(row):
