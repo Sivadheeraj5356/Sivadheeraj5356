@@ -1,11 +1,11 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="dark_mode.svg?v=12">
-  <img alt="Siva Dheeraj: AI eval and RL engineer" src="light_mode.svg?v=12">
+  <source media="(prefers-color-scheme: dark)" srcset="dark_mode.svg?v=13">
+  <img alt="Siva Dheeraj: AI eval and RL engineer" src="light_mode.svg?v=13">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="graph_dark.svg?v=12">
-  <img alt="Daily GitHub contributions for the current month" src="graph_light.svg?v=12">
+  <source media="(prefers-color-scheme: dark)" srcset="graph_dark.svg?v=13">
+  <img alt="Daily GitHub contributions for the current month" src="graph_light.svg?v=13">
 </picture>
 
 
