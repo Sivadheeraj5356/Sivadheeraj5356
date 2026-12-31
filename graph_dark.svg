@@ -1,85 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="364" viewBox="0 0 900 364" shape-rendering="crispEdges" font-family="Consolas, 'Courier New', monospace">
 <defs><pattern id="l0" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="0.45"><rect x="0" y="0" width="1" height="1"/></g></pattern><pattern id="l1" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="1"><rect x="0" y="0" width="2" height="2"/></g></pattern><pattern id="l2" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="1"><rect x="0" y="0" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/></g></pattern><pattern id="l3" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="1"><rect x="0" y="0" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="2" y="0" width="2" height="2"/></g></pattern><pattern id="o0" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="0.45"><rect x="0" y="0" width="1" height="1"/></g></pattern><pattern id="o1" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="1"><rect x="0" y="0" width="2" height="2"/></g></pattern><pattern id="o2" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="1"><rect x="0" y="0" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/></g></pattern><pattern id="o3" width="4" height="4" patternUnits="userSpaceOnUse"><g fill="#ffffff" opacity="1"><rect x="0" y="0" width="2" height="2"/><rect x="2" y="2" width="2" height="2"/><rect x="2" y="0" width="2" height="2"/></g></pattern></defs>
 <rect width="900" height="364" rx="15" fill="#000000"/>
-<text x="24" y="36" font-size="15" font-weight="bold" fill="#ffffff">Contribution Graph</text><text x="876" y="36" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">daily &#183; December 2026</text>
-<rect x="24" y="54" width="8" height="36" fill="url(#l1)"/><text x="40" y="76" font-size="24" fill="#ffffff">908</text><text x="40" y="90" font-size="11" fill="#ffffff" opacity="0.8">This Month</text>
-<rect x="194" y="54" width="8" height="36" fill="url(#l1)"/><text x="210" y="76" font-size="24" fill="#ffffff">253</text><text x="210" y="90" font-size="11" fill="#ffffff" opacity="0.8">Best Day (Dec 21)</text>
-<rect x="365" y="54" width="8" height="36" fill="url(#l1)"/><text x="381" y="76" font-size="24" fill="#ffffff">29.3</text><text x="381" y="90" font-size="11" fill="#ffffff" opacity="0.8">Daily Average</text>
-<rect x="535" y="54" width="8" height="36" fill="url(#l1)"/><text x="551" y="76" font-size="24" fill="#ffffff">30</text><text x="551" y="90" font-size="11" fill="#ffffff" opacity="0.8">Active Days</text>
-<rect x="706" y="54" width="8" height="36" fill="url(#l1)"/><text x="722" y="76" font-size="24" fill="#ffffff">30d</text><text x="722" y="90" font-size="11" fill="#ffffff" opacity="0.8">Current Streak</text>
+<text x="24" y="36" font-size="15" font-weight="bold" fill="#ffffff">Contribution Graph</text><text x="876" y="36" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">daily &#183; January 2027</text>
+<rect x="24" y="54" width="8" height="36" fill="url(#l1)"/><text x="40" y="76" font-size="24" fill="#ffffff">0</text><text x="40" y="90" font-size="11" fill="#ffffff" opacity="0.8">This Month</text>
+<rect x="194" y="54" width="8" height="36" fill="url(#l1)"/><text x="210" y="76" font-size="24" fill="#ffffff">0</text><text x="210" y="90" font-size="11" fill="#ffffff" opacity="0.8">Best Day</text>
+<rect x="365" y="54" width="8" height="36" fill="url(#l1)"/><text x="381" y="76" font-size="24" fill="#ffffff">0.0</text><text x="381" y="90" font-size="11" fill="#ffffff" opacity="0.8">Daily Average</text>
+<rect x="535" y="54" width="8" height="36" fill="url(#l1)"/><text x="551" y="76" font-size="24" fill="#ffffff">0</text><text x="551" y="90" font-size="11" fill="#ffffff" opacity="0.8">Active Days</text>
+<rect x="706" y="54" width="8" height="36" fill="url(#l1)"/><text x="722" y="76" font-size="24" fill="#ffffff">0d</text><text x="722" y="90" font-size="11" fill="#ffffff" opacity="0.8">Current Streak</text>
 <rect x="54" y="316" width="822" height="1" fill="url(#l0)"/><text x="46" y="320" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">0</text>
-<rect x="54" y="231" width="822" height="1" fill="url(#l0)"/><text x="46" y="235" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">150</text>
-<rect x="54" y="146" width="822" height="1" fill="url(#l0)"/><text x="46" y="150" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">300</text>
-<rect x="56" y="146" width="20" height="170" fill="transparent"><title>Dec 01: 37 contributions</title></rect>
-<rect x="56" y="295" width="20" height="21" fill="url(#o1)"/>
-<rect x="84" y="146" width="20" height="170" fill="transparent"><title>Dec 02: 9 contributions</title></rect>
-<rect x="84" y="311" width="20" height="5" fill="url(#o1)"/>
-<rect x="112" y="146" width="20" height="170" fill="transparent"><title>Dec 03: 21 contributions</title></rect>
-<rect x="112" y="304" width="20" height="12" fill="url(#o1)"/>
-<rect x="136" y="146" width="20" height="170" fill="transparent"><title>Dec 04: 2 contributions</title></rect>
-<rect x="136" y="314" width="20" height="2" fill="url(#o1)"/>
-<rect x="164" y="146" width="20" height="170" fill="transparent"><title>Dec 05: 5 contributions</title></rect>
-<rect x="164" y="313" width="20" height="3" fill="url(#o1)"/>
-<rect x="188" y="146" width="20" height="170" fill="transparent"><title>Dec 06: 25 contributions</title></rect>
-<rect x="188" y="302" width="20" height="14" fill="url(#o1)"/>
-<rect x="216" y="146" width="20" height="170" fill="transparent"><title>Dec 07: 15 contributions</title></rect>
-<rect x="216" y="308" width="20" height="8" fill="url(#o1)"/>
-<rect x="244" y="146" width="20" height="170" fill="transparent"><title>Dec 08: 9 contributions</title></rect>
-<rect x="244" y="311" width="20" height="5" fill="url(#o1)"/>
-<rect x="268" y="146" width="20" height="170" fill="transparent"><title>Dec 09: 10 contributions</title></rect>
-<rect x="268" y="310" width="20" height="6" fill="url(#o1)"/>
-<rect x="296" y="146" width="20" height="170" fill="transparent"><title>Dec 10: 33 contributions</title></rect>
-<rect x="296" y="297" width="20" height="19" fill="url(#o1)"/>
-<rect x="324" y="146" width="20" height="170" fill="transparent"><title>Dec 11: 164 contributions</title></rect>
-<rect x="324" y="223" width="20" height="93" fill="url(#o3)"/>
-<rect x="348" y="146" width="20" height="170" fill="transparent"><title>Dec 12: 7 contributions</title></rect>
-<rect x="348" y="312" width="20" height="4" fill="url(#o1)"/>
-<rect x="376" y="146" width="20" height="170" fill="transparent"><title>Dec 13: 13 contributions</title></rect>
-<rect x="376" y="309" width="20" height="7" fill="url(#o1)"/>
-<rect x="400" y="146" width="20" height="170" fill="transparent"><title>Dec 14: 25 contributions</title></rect>
-<rect x="400" y="302" width="20" height="14" fill="url(#o1)"/>
-<rect x="428" y="146" width="20" height="170" fill="transparent"><title>Dec 15: 30 contributions</title></rect>
-<rect x="428" y="299" width="20" height="17" fill="url(#o1)"/>
-<rect x="456" y="146" width="20" height="170" fill="transparent"><title>Dec 16: 10 contributions</title></rect>
-<rect x="456" y="310" width="20" height="6" fill="url(#o1)"/>
-<rect x="480" y="146" width="20" height="170" fill="transparent"><title>Dec 17: 4 contributions</title></rect>
-<rect x="480" y="314" width="20" height="2" fill="url(#o1)"/>
-<rect x="508" y="146" width="20" height="170" fill="transparent"><title>Dec 18: 9 contributions</title></rect>
-<rect x="508" y="311" width="20" height="5" fill="url(#o1)"/>
-<rect x="536" y="146" width="20" height="170" fill="transparent"><title>Dec 19: 16 contributions</title></rect>
-<rect x="536" y="307" width="20" height="9" fill="url(#o1)"/>
-<rect x="560" y="146" width="20" height="170" fill="transparent"><title>Dec 20: 27 contributions</title></rect>
-<rect x="560" y="301" width="20" height="15" fill="url(#o1)"/>
-<rect x="588" y="146" width="20" height="170" fill="transparent"><title>Dec 21: 253 contributions</title></rect>
-<rect x="588" y="173" width="20" height="143" fill="#ffffff"/>
-<rect x="616" y="146" width="20" height="170" fill="transparent"><title>Dec 22: 36 contributions</title></rect>
-<rect x="616" y="296" width="20" height="20" fill="url(#o1)"/>
-<rect x="640" y="146" width="20" height="170" fill="transparent"><title>Dec 23: 18 contributions</title></rect>
-<rect x="640" y="306" width="20" height="10" fill="url(#o1)"/>
-<rect x="668" y="146" width="20" height="170" fill="transparent"><title>Dec 24: 2 contributions</title></rect>
-<rect x="668" y="314" width="20" height="2" fill="url(#o1)"/>
-<rect x="692" y="146" width="20" height="170" fill="transparent"><title>Dec 25: 9 contributions</title></rect>
-<rect x="692" y="311" width="20" height="5" fill="url(#o1)"/>
-<rect x="720" y="146" width="20" height="170" fill="transparent"><title>Dec 26: 12 contributions</title></rect>
-<rect x="720" y="309" width="20" height="7" fill="url(#o1)"/>
-<rect x="748" y="146" width="20" height="170" fill="transparent"><title>Dec 27: 19 contributions</title></rect>
-<rect x="748" y="305" width="20" height="11" fill="url(#o1)"/>
-<rect x="772" y="146" width="20" height="170" fill="transparent"><title>Dec 28: 26 contributions</title></rect>
-<rect x="772" y="301" width="20" height="15" fill="url(#o1)"/>
-<rect x="800" y="146" width="20" height="170" fill="transparent"><title>Dec 29: 20 contributions</title></rect>
-<rect x="800" y="305" width="20" height="11" fill="url(#o1)"/>
-<rect x="828" y="146" width="20" height="170" fill="transparent"><title>Dec 30: 42 contributions</title></rect>
-<rect x="828" y="292" width="20" height="24" fill="url(#o1)"/>
-<rect x="852" y="146" width="20" height="170" fill="transparent"><title>Dec 31: 0 contributions</title></rect>
-<rect x="852" y="314" width="20" height="2" fill="url(#o1)"/>
-<g transform="translate(862.0,300)"><g><animateTransform attributeName="transform" type="translate" values="0,0;0,2;0,4;0,2" calcMode="discrete" dur="0.8s" repeatCount="indefinite"/><g fill="#ffffff"><rect x="-3.0" y="-7.0" width="2" height="2"/><rect x="-1.0" y="-7.0" width="2" height="2"/><rect x="1.0" y="-7.0" width="2" height="2"/><rect x="-3.0" y="-5.0" width="2" height="2"/><rect x="-1.0" y="-5.0" width="2" height="2"/><rect x="1.0" y="-5.0" width="2" height="2"/><rect x="-3.0" y="-3.0" width="2" height="2"/><rect x="-1.0" y="-3.0" width="2" height="2"/><rect x="1.0" y="-3.0" width="2" height="2"/><rect x="-7.0" y="-1.0" width="2" height="2"/><rect x="-5.0" y="-1.0" width="2" height="2"/><rect x="-3.0" y="-1.0" width="2" height="2"/><rect x="-1.0" y="-1.0" width="2" height="2"/><rect x="1.0" y="-1.0" width="2" height="2"/><rect x="3.0" y="-1.0" width="2" height="2"/><rect x="5.0" y="-1.0" width="2" height="2"/><rect x="-5.0" y="1.0" width="2" height="2"/><rect x="-3.0" y="1.0" width="2" height="2"/><rect x="-1.0" y="1.0" width="2" height="2"/><rect x="1.0" y="1.0" width="2" height="2"/><rect x="3.0" y="1.0" width="2" height="2"/><rect x="-3.0" y="3.0" width="2" height="2"/><rect x="-1.0" y="3.0" width="2" height="2"/><rect x="1.0" y="3.0" width="2" height="2"/><rect x="-1.0" y="5.0" width="2" height="2"/></g></g></g><text x="862.0" y="289" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">Today</text>
+<rect x="54" y="231" width="822" height="1" fill="url(#l0)"/><text x="46" y="235" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">2</text>
+<rect x="54" y="146" width="822" height="1" fill="url(#l0)"/><text x="46" y="150" text-anchor="end" font-size="10" fill="#ffffff" opacity="0.6">5</text>
+<rect x="56" y="146" width="20" height="170" fill="transparent"><title>Jan 01: 0 contributions</title></rect>
+<rect x="56" y="314" width="20" height="2" fill="url(#o1)"/>
+<g transform="translate(66.0,300)"><g><animateTransform attributeName="transform" type="translate" values="0,0;0,2;0,4;0,2" calcMode="discrete" dur="0.8s" repeatCount="indefinite"/><g fill="#ffffff"><rect x="-3.0" y="-7.0" width="2" height="2"/><rect x="-1.0" y="-7.0" width="2" height="2"/><rect x="1.0" y="-7.0" width="2" height="2"/><rect x="-3.0" y="-5.0" width="2" height="2"/><rect x="-1.0" y="-5.0" width="2" height="2"/><rect x="1.0" y="-5.0" width="2" height="2"/><rect x="-3.0" y="-3.0" width="2" height="2"/><rect x="-1.0" y="-3.0" width="2" height="2"/><rect x="1.0" y="-3.0" width="2" height="2"/><rect x="-7.0" y="-1.0" width="2" height="2"/><rect x="-5.0" y="-1.0" width="2" height="2"/><rect x="-3.0" y="-1.0" width="2" height="2"/><rect x="-1.0" y="-1.0" width="2" height="2"/><rect x="1.0" y="-1.0" width="2" height="2"/><rect x="3.0" y="-1.0" width="2" height="2"/><rect x="5.0" y="-1.0" width="2" height="2"/><rect x="-5.0" y="1.0" width="2" height="2"/><rect x="-3.0" y="1.0" width="2" height="2"/><rect x="-1.0" y="1.0" width="2" height="2"/><rect x="1.0" y="1.0" width="2" height="2"/><rect x="3.0" y="1.0" width="2" height="2"/><rect x="-3.0" y="3.0" width="2" height="2"/><rect x="-1.0" y="3.0" width="2" height="2"/><rect x="1.0" y="3.0" width="2" height="2"/><rect x="-1.0" y="5.0" width="2" height="2"/></g></g></g><text x="66.0" y="289" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">Today</text>
+<rect x="84" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="112" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="136" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="164" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="188" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="216" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="244" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="268" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="296" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="324" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="348" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="376" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="400" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="428" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="456" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="480" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="508" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="536" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="560" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="588" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="616" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="640" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="668" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="692" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="720" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="748" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="772" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="800" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="828" y="314" width="20" height="2" fill="url(#l0)"/>
+<rect x="852" y="314" width="20" height="2" fill="url(#l0)"/>
 <rect x="54" y="316" width="822" height="2" fill="#ffffff" opacity="0.5"/>
-<text x="67" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">1</text>
+<text x="67" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="1">1</text>
 <text x="173" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">5</text>
 <text x="306" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">10</text>
 <text x="438" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">15</text>
 <text x="571" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">20</text>
 <text x="704" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">25</text>
 <text x="836" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">30</text>
-<text x="863" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="1">31</text>
+<text x="863" y="332" text-anchor="middle" font-size="10" fill="#ffffff" opacity="0.75">31</text>
 </svg>
